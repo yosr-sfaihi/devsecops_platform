@@ -1,0 +1,31 @@
+# helm upgrade --install (dev) + rollout + helm test
+$ helm upgrade --install inventory-api helm/inventory-api -n inventory-dev -f helm/inventory-api/values.yaml -f helm/inventory-api/values-dev.yaml --wait --timeout 180s | head -6 && kubectl -n inventory-dev rollout status deploy/inventory-api --timeout=120s && echo && helm list -n inventory-dev && echo && helm test inventory-api -n inventory-dev --logs | grep -vE "^(NOTES|  kubectl|  curl|Run the|inventory-api 1)"
+Release "inventory-api" has been upgraded. Happy Helming!
+NAME: inventory-api
+LAST DEPLOYED: Wed Dec  2 20:08:53 2026
+NAMESPACE: inventory-dev
+STATUS: deployed
+REVISION: 2
+deployment "inventory-api" successfully rolled out
+
+NAME         	NAMESPACE    	REVISION	UPDATED                                	STATUS  	CHART              	APP VERSION
+inventory-api	inventory-dev	2       	2026-12-02 20:08:53.161981314 +0000 UTC	deployed	inventory-api-1.1.0	1.1.0      
+
+NAME: inventory-api
+LAST DEPLOYED: Wed Dec  2 20:08:53 2026
+NAMESPACE: inventory-dev
+STATUS: deployed
+REVISION: 2
+TEST SUITE:     inventory-api-test
+Last Started:   Wed Dec  2 20:08:53 2026
+Last Completed: Wed Dec  2 20:08:58 2026
+Phase:          Succeeded
+
+
+
+POD LOGS: inventory-api-test
+OK /healthz {"status":"ok"}
+OK /readyz {"status":"ready"}
+OK /version {"app":"inventory-api","version":"1.0.0","image_tag":"1.1.0","environment":"dev","python":"3.13.18","uptime_seconds":21.2}
+
+[exit code: 0]

@@ -1,0 +1,30 @@
+# RBAC applique par l API server : vraies requetes sous l identite du deployer
+$ D="--as=jane.deployer --as-group=inventory-deployers -n inventory-dev"
+echo "$ kubectl get pods (autorise)"; kubectl get pods $D -l app.kubernetes.io/name=inventory-api
+echo; echo "$ kubectl scale --replicas=3 (autorise : scale d urgence)"; kubectl scale deploy/inventory-api --replicas=3 $D
+echo; echo "$ kubectl get secrets (refuse)"; kubectl get secrets $D 2>&1
+echo; echo "$ kubectl delete deploy (refuse)"; kubectl delete deploy inventory-api $D 2>&1
+echo; echo "$ kubectl set image (refuse : les changements passent par Git + ArgoCD)"; kubectl set image deploy/inventory-api inventory-api=evil/image:latest $D 2>&1
+echo; echo "$ kubectl exec (refuse)"; kubectl exec deploy/inventory-api $D -- id 2>&1 | tail -1
+kubectl scale deploy/inventory-api --replicas=2 -n inventory-dev >/dev/null; exit 0
+$ kubectl get pods (autorise)
+NAME                             READY   STATUS      RESTARTS   AGE
+inventory-api-84fdcf77b4-p9jvj   1/1     Running     0          119s
+inventory-api-84fdcf77b4-qmlpr   1/1     Running     0          119s
+inventory-api-test               0/1     Completed   0          97s
+
+$ kubectl scale --replicas=3 (autorise : scale d urgence)
+deployment.apps/inventory-api scaled
+
+$ kubectl get secrets (refuse)
+Error from server (Forbidden): secrets is forbidden: User "jane.deployer" cannot list resource "secrets" in API group "" in the namespace "inventory-dev"
+
+$ kubectl delete deploy (refuse)
+Error from server (Forbidden): deployments.apps "inventory-api" is forbidden: User "jane.deployer" cannot delete resource "deployments" in API group "apps" in the namespace "inventory-dev"
+
+$ kubectl set image (refuse : les changements passent par Git + ArgoCD)
+error: failed to patch image update to pod template: deployments.apps "inventory-api" is forbidden: User "jane.deployer" cannot patch resource "deployments" in API group "apps" in the namespace "inventory-dev"
+
+$ kubectl exec (refuse)
+error: unable to upgrade connection: pods "inventory-api-84fdcf77b4-p9jvj" is forbidden: User "jane.deployer" cannot create resource "pods/exec" in API group "" in the namespace "inventory-dev"
+[exit code: 0]

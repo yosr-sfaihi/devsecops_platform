@@ -121,3 +121,10 @@ def get_item(item_id: int) -> Item:
 def delete_item(item_id: int) -> None:
     if not store.delete(item_id):
         raise HTTPException(status_code=404, detail="item not found")
+
+
+@app.get("/api/v1/stats", tags=["items"])
+def stats() -> dict:
+    """Aggregated inventory figures (added in 1.2.0)."""
+    items = store.all()
+    return {"items": len(items), "total_quantity": sum(i.quantity for i in items)}

@@ -1,0 +1,14 @@
+# NetworkPolicy zero-trust : meme namespace AUTORISE, autre namespace BLOQUE
+$ TEST="import urllib.request,sys
+try:
+    print(\"HTTP\", urllib.request.urlopen(\"http://inventory-api.inventory-dev.svc/healthz\", timeout=4).status, \"-> AUTORISE\")
+except Exception as e:
+    print(\"ECHEC (\", type(e).__name__, \") -> BLOQUE par la NetworkPolicy\")"
+OV="{\"spec\":{\"securityContext\":{\"runAsNonRoot\":true,\"runAsUser\":10001,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"containers\":[{\"name\":\"t\",\"image\":\"localhost:5001/inventory-api:1.1.0\",\"command\":[\"python\",\"-c\",\"$(echo "$TEST" | sed "s/\"/\\\\\"/g" | sed ":a;N;\$!ba;s/\n/\\\\n/g")\"],\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]}}}]}}"
+echo "== 1) Client dans le namespace inventory-dev"; kubectl run np-same -n inventory-dev --rm -i --restart=Never --image=localhost:5001/inventory-api:1.1.0 --overrides="$OV" --quiet 2>&1 | grep -v "^pod"
+echo "== 2) Client dans le namespace default (non autorise)"; kubectl run np-other -n default --rm -i --restart=Never --image=localhost:5001/inventory-api:1.1.0 --overrides="$OV" --quiet 2>&1 | grep -v "^pod"
+== 1) Client dans le namespace inventory-dev
+HTTP 200 -> AUTORISE
+== 2) Client dans le namespace default (non autorise)
+ECHEC ( URLError ) -> BLOQUE par la NetworkPolicy
+[exit code: 0]

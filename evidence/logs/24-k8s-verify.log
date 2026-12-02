@@ -1,0 +1,42 @@
+# Verification Kubernetes : ressources, probes, securityContext effectif, FS en lecture seule
+$ kubectl -n inventory-dev get deploy,pods,svc,sa,pdb,networkpolicy -l app.kubernetes.io/name=inventory-api; echo; P=$(kubectl -n inventory-dev get pod -l app.kubernetes.io/name=inventory-api,role!=helm-test -o jsonpath="{.items[0].metadata.name}"); echo "== Pod $P"; kubectl -n inventory-dev get pod $P -o jsonpath="{\"runAsNonRoot=\"}{.spec.securityContext.runAsNonRoot}{\"  runAsUser=\"}{.spec.securityContext.runAsUser}{\"  seccomp=\"}{.spec.securityContext.seccompProfile.type}{\"  automountSAToken=\"}{.spec.automountServiceAccountToken}{\"\n\"}{\"readOnlyRootFS=\"}{.spec.containers[0].securityContext.readOnlyRootFilesystem}{\"  allowPrivEsc=\"}{.spec.containers[0].securityContext.allowPrivilegeEscalation}{\"  capDrop=\"}{.spec.containers[0].securityContext.capabilities.drop}{\"\n\"}"; kubectl -n inventory-dev describe pod $P | grep -E "^    (Liveness|Readiness|Startup)|^      (cpu|memory):"; echo; echo "== Ecriture sur le FS racine (doit echouer)"; kubectl -n inventory-dev exec $P -- python -c "open(\"/app/hack\",\"w\")" 2>&1 | grep -E "Error"; echo; echo "== Identite du processus"; kubectl -n inventory-dev exec $P -- id; echo; echo "== Appel API via le Service"; kubectl -n inventory-dev exec $P -- python -c "import urllib.request;print(urllib.request.urlopen(\"http://inventory-api/version\").read().decode())"
+NAME                            READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/inventory-api   2/2     2            2           76s
+
+NAME                                 READY   STATUS      RESTARTS   AGE
+pod/inventory-api-84fdcf77b4-p9jvj   1/1     Running     0          76s
+pod/inventory-api-84fdcf77b4-qmlpr   1/1     Running     0          76s
+pod/inventory-api-test               0/1     Completed   0          54s
+
+NAME                    TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+service/inventory-api   ClusterIP   10.43.12.14   <none>        80/TCP    76s
+
+NAME                           SECRETS   AGE
+serviceaccount/inventory-api   0         76s
+
+NAME                                       MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/inventory-api   1               N/A               1                     76s
+
+NAME                                            POD-SELECTOR                                                                    AGE
+networkpolicy.networking.k8s.io/inventory-api   app.kubernetes.io/instance=inventory-api,app.kubernetes.io/name=inventory-api   76s
+
+== Pod inventory-api-84fdcf77b4-p9jvj
+runAsNonRoot=true  runAsUser=10001  seccomp=RuntimeDefault  automountSAToken=false
+readOnlyRootFS=true  allowPrivEsc=false  capDrop=["ALL"]
+      cpu:     250m
+      memory:  192Mi
+      cpu:      50m
+      memory:   64Mi
+    Liveness:   http-get http://:http/healthz delay=0s timeout=2s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:http/readyz delay=0s timeout=2s period=5s successThreshold=1 failureThreshold=3
+    Startup:    http-get http://:http/healthz delay=0s timeout=1s period=2s successThreshold=1 failureThreshold=30
+
+== Ecriture sur le FS racine (doit echouer)
+OSError: [Errno 30] Read-only file system: '/app/hack'
+
+== Identite du processus
+uid=10001(app) gid=10001(app) groups=10001(app)
+
+== Appel API via le Service
+{"app":"inventory-api","version":"1.0.0","image_tag":"1.1.0","environment":"dev","python":"3.13.18","uptime_seconds":73.2}
+[exit code: 0]

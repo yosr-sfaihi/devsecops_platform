@@ -1,0 +1,37 @@
+# kubectl apply - plateforme K8s (namespaces PSA restricted, quotas, RBAC)
+$ kubectl apply -f k8s/platform/ && echo && kubectl get ns -l pod-security.kubernetes.io/enforce=restricted -L pod-security.kubernetes.io/enforce,environment && echo && kubectl get resourcequota,limitrange -A | grep inventory && echo && kubectl get role,rolebinding -n inventory-dev && kubectl get clusterrole inventory-viewer namespace-lister && kubectl get clusterrolebinding inventory-namespace-lister
+namespace/inventory-dev created
+namespace/inventory-prod created
+resourcequota/inventory-quota created
+resourcequota/inventory-quota created
+limitrange/default-limits created
+limitrange/default-limits created
+role.rbac.authorization.k8s.io/inventory-deployer created
+rolebinding.rbac.authorization.k8s.io/inventory-deployers created
+clusterrole.rbac.authorization.k8s.io/inventory-viewer created
+rolebinding.rbac.authorization.k8s.io/inventory-viewers created
+rolebinding.rbac.authorization.k8s.io/inventory-viewers created
+clusterrole.rbac.authorization.k8s.io/namespace-lister created
+clusterrolebinding.rbac.authorization.k8s.io/inventory-namespace-lister created
+
+NAME             STATUS   AGE   ENFORCE      ENVIRONMENT
+inventory-dev    Active   0s    restricted   dev
+inventory-prod   Active   0s    restricted   prod
+
+inventory-dev    resourcequota/inventory-quota   1s    pods: 0/15, requests.cpu: 0/1, requests.memory: 0/1Gi, services.loadbalancers: 0/0, services.nodeports: 0/0   limits.cpu: 0/2, limits.memory: 0/2Gi
+inventory-prod   resourcequota/inventory-quota   1s    pods: 0/30, requests.cpu: 0/2, requests.memory: 0/2Gi, services.loadbalancers: 0/0, services.nodeports: 0/0   limits.cpu: 0/6, limits.memory: 0/4Gi
+inventory-dev    limitrange/default-limits   2026-12-02T20:08:19Z
+inventory-prod   limitrange/default-limits   2026-12-02T20:08:19Z
+
+NAME                                                CREATED AT
+role.rbac.authorization.k8s.io/inventory-deployer   2026-12-02T20:08:19Z
+
+NAME                                                        ROLE                           AGE
+rolebinding.rbac.authorization.k8s.io/inventory-deployers   Role/inventory-deployer        1s
+rolebinding.rbac.authorization.k8s.io/inventory-viewers     ClusterRole/inventory-viewer   1s
+NAME               CREATED AT
+inventory-viewer   2026-12-02T20:08:19Z
+namespace-lister   2026-12-02T20:08:19Z
+NAME                         ROLE                           AGE
+inventory-namespace-lister   ClusterRole/namespace-lister   1s
+[exit code: 0]

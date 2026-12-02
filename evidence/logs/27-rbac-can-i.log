@@ -1,0 +1,37 @@
+# Kubernetes RBAC - matrice kubectl auth can-i (impersonation, sous-ressources log/exec/scale)
+$ scripts/rbac-test.sh; echo; echo "== Detail: kubectl auth can-i --list pour le ServiceAccount de l application"; kubectl auth can-i --list --as=system:serviceaccount:inventory-dev:inventory-api -n inventory-dev | grep -vE "selfsubject|/api|/healthz|/livez|/readyz|/version|/openapi|well-known|jwks"
+Groupe inventory-deployers (role IAM k8s-deployer via EKS access entry)
+  [[32mPASS[0m] lister les pods (inventory-dev)                                can-i=yes (attendu yes)
+  [[32mPASS[0m] lire les logs des pods (inventory-dev)                         can-i=yes (attendu yes)
+  [[32mPASS[0m] scale d'urgence du Deployment (inventory-dev)                  can-i=yes (attendu yes)
+  [[32mPASS[0m] modifier le Deployment (passe par Git/ArgoCD)                  can-i=no  (attendu no)
+  [[32mPASS[0m] supprimer un Deployment                                        can-i=no  (attendu no)
+  [[32mPASS[0m] lire les Secrets                                               can-i=no  (attendu no)
+  [[32mPASS[0m] exec dans un pod                                               can-i=no  (attendu no)
+  [[32mPASS[0m] creer un RoleBinding (escalade)                                can-i=no  (attendu no)
+  [[32mPASS[0m] lire les pods en prod (lecture seule)                          can-i=yes (attendu yes)
+  [[32mPASS[0m] scale en prod                                                  can-i=no  (attendu no)
+  [[32mPASS[0m] lire kube-system                                               can-i=no  (attendu no)
+Groupe inventory-viewers (ClusterRole lecture seule via RoleBinding)
+  [[32mPASS[0m] lister deployments (inventory-prod)                            can-i=yes (attendu yes)
+  [[32mPASS[0m] lister les namespaces (ClusterRoleBinding)                     can-i=yes (attendu yes)
+  [[32mPASS[0m] lire les logs (non accorde)                                    can-i=no  (attendu no)
+  [[32mPASS[0m] lire les Secrets                                               can-i=no  (attendu no)
+  [[32mPASS[0m] supprimer un pod                                               can-i=no  (attendu no)
+  [[32mPASS[0m] lire les nodes (cluster)                                       can-i=no  (attendu no)
+ServiceAccount inventory-api (application)
+  [[32mPASS[0m] lire SA PROPRE ConfigMap                                       can-i=yes (attendu yes)
+  [[32mPASS[0m] lire une autre ConfigMap                                       can-i=no  (attendu no)
+  [[32mPASS[0m] lister les ConfigMaps                                          can-i=no  (attendu no)
+  [[32mPASS[0m] lire les Secrets                                               can-i=no  (attendu no)
+  [[32mPASS[0m] lister les pods                                                can-i=no  (attendu no)
+  [[32mPASS[0m] creer des pods                                                 can-i=no  (attendu no)
+Utilisateur sans groupe
+  [[32mPASS[0m] lister les pods (inventory-dev)                                can-i=no  (attendu no)
+
+RBAC: all checks passed
+
+== Detail: kubectl auth can-i --list pour le ServiceAccount de l application
+Resources                                       Non-Resource URLs                      Resource Names           Verbs
+configmaps                                      []                                     [inventory-api-config]   [get]
+[exit code: 0]

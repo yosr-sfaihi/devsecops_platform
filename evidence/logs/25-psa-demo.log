@@ -1,0 +1,19 @@
+# Pod Security Admission (restricted) : un pod privilegie/root est REFUSE
+$ cat <<EOF | kubectl apply -n inventory-dev -f - 2>&1
+apiVersion: v1
+kind: Pod
+metadata:
+  name: evil-privileged
+spec:
+  containers:
+  - name: shell
+    image: localhost:5001/inventory-api:1.1.0
+    securityContext:
+      privileged: true
+      runAsUser: 0
+EOF
+echo "==> exit code: $? (pod rejete a l admission)"; kubectl -n inventory-dev get pod evil-privileged 2>&1 | tail -1; exit 0
+Error from server (Forbidden): error when creating "STDIN": pods "evil-privileged" is forbidden: violates PodSecurity "restricted:latest": privileged (container "shell" must not set securityContext.privileged=true), allowPrivilegeEscalation != false (container "shell" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "shell" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "shell" must set securityContext.runAsNonRoot=true), runAsUser=0 (container "shell" must not set runAsUser=0), seccompProfile (pod or container "shell" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+==> exit code: 1 (pod rejete a l admission)
+Error from server (NotFound): pods "evil-privileged" not found
+[exit code: 0]

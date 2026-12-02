@@ -1,0 +1,10 @@
+# kind cluster wired to the local registry (localhost:5001) - recommended on a VM.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: devsecops
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.grpc.v1.cri".registry]
+      config_path = "/etc/containerd/certs.d"
+nodes:
+  - role: control-plane

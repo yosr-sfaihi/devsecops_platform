@@ -52,3 +52,9 @@ def test_validation_rejects_bad_payloads(payload):
 
 def test_delete_unknown_item_returns_404():
     assert client.delete("/api/v1/items/999").status_code == 404
+
+
+def test_stats_aggregates_inventory():
+    client.post("/api/v1/items", json={"name": "a", "quantity": 2})
+    client.post("/api/v1/items", json={"name": "b", "quantity": 5})
+    assert client.get("/api/v1/stats").json() == {"items": 2, "total_quantity": 7}
