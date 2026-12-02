@@ -1,0 +1,15 @@
+# Applications ArgoCD validees par l API server (dry-run=server, schema CRD) - non creees (pas de repo Git distant)
+$ for f in argocd/applications/*.yaml argocd/root-app.yaml; do kubectl apply --dry-run=server -f $f; done; echo; echo "== Politiques de sync"; for f in argocd/applications/*.yaml; do printf "%-28s project=%-10s automated=%-5s selfHeal=%-5s prune=%s\n" "$(yq .metadata.name $f)" "$(yq .spec.project $f)" "$(yq ".spec.syncPolicy.automated != null" $f)" "$(yq ".spec.syncPolicy.automated.selfHeal // false" $f)" "$(yq ".spec.syncPolicy.automated.prune // false" $f)"; done
+Warning: metadata.finalizers: "resources-finalizer.argocd.argoproj.io": prefer a domain-qualified finalizer name to avoid accidental conflicts with other finalizer writers
+application.argoproj.io/inventory-api-dev created (server dry run)
+Warning: metadata.finalizers: "resources-finalizer.argocd.argoproj.io": prefer a domain-qualified finalizer name to avoid accidental conflicts with other finalizer writers
+application.argoproj.io/inventory-api-prod created (server dry run)
+Warning: metadata.finalizers: "resources-finalizer.argocd.argoproj.io": prefer a domain-qualified finalizer name to avoid accidental conflicts with other finalizer writers
+application.argoproj.io/platform created (server dry run)
+application.argoproj.io/root created (server dry run)
+
+== Politiques de sync
+inventory-api-dev            project=inventory  automated=true  selfHeal=true  prune=true
+inventory-api-prod           project=inventory  automated=false selfHeal=false prune=false
+platform                     project=platform   automated=true  selfHeal=true  prune=true
+[exit code: 0]

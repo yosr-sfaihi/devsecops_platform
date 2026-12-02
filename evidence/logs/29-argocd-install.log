@@ -1,0 +1,24 @@
+# ArgoCD v2.14.11 : composants, AppProjects et RBAC ArgoCD appliques
+$ kubectl -n argocd get pods; echo; kubectl -n argocd get deploy argocd-dex-server -o custom-columns=NAME:.metadata.name,REPLICAS:.spec.replicas,NOTE:.metadata.name | sed "2s/argocd-dex-server$/(SSO desactive volontairement en local)/"; echo; argocd version --client --short; echo; kubectl apply -f argocd/argocd-rbac-cm.yaml && kubectl apply -f argocd/projects.yaml && echo && kubectl -n argocd get appprojects -o custom-columns=PROJECT:.metadata.name,DESTINATIONS:.spec.destinations[*].namespace,CLUSTER_RESOURCES:.spec.clusterResourceWhitelist[*].kind,BLACKLIST:.spec.namespaceResourceBlacklist[*].kind
+NAME                                                READY   STATUS    RESTARTS   AGE
+argocd-application-controller-0                     1/1     Running   0          37m
+argocd-applicationset-controller-66d689799d-56dtg   1/1     Running   0          37m
+argocd-notifications-controller-6f68c64d79-svqnc    1/1     Running   0          37m
+argocd-redis-757fb65878-9x5l7                       1/1     Running   0          43m
+argocd-repo-server-7548df54d4-vplmh                 1/1     Running   0          34m
+argocd-server-b864c97f8-pdl82                       1/1     Running   0          37m
+
+NAME                REPLICAS   NOTE
+argocd-dex-server   0          (SSO desactive volontairement en local)
+
+argocd: v2.14.11+8283115
+
+configmap/argocd-rbac-cm unchanged
+appproject.argoproj.io/platform unchanged
+appproject.argoproj.io/inventory unchanged
+
+PROJECT     DESTINATIONS                   CLUSTER_RESOURCES                          BLACKLIST
+default     *                              *                                          <none>
+inventory   inventory-dev,inventory-prod   <none>                                     Secret
+platform    *                              Namespace,ClusterRole,ClusterRoleBinding   <none>
+[exit code: 0]

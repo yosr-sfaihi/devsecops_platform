@@ -1,0 +1,12 @@
+# RBAC ArgoCD : validation et tests de la politique (argocd admin settings rbac)
+$ P=argocd/argocd-rbac-cm.yaml; argocd admin settings rbac validate --policy-file $P && echo; for c in "role:inventory-developer sync applications inventory/inventory-api-dev yes" "role:inventory-developer sync applications inventory/inventory-api-prod no" "role:inventory-developer delete applications inventory/inventory-api-dev no" "role:inventory-release-manager sync applications inventory/inventory-api-prod yes" "role:inventory-release-manager delete applications inventory/inventory-api-prod no" "role:readonly get applications inventory/inventory-api-prod yes" "role:readonly sync applications inventory/inventory-api-dev no"; do set -- $c; got=$(argocd admin settings rbac can $1 $2 $3 $4 --policy-file $P 2>/dev/null | tr A-Z a-z); [ "$got" = "$5" ] && m="\033[32mPASS\033[0m" || m="\033[31mFAIL\033[0m"; printf "  [%b] %-32s %-6s %-36s -> %-3s (attendu %s)\n" "$m" $1 $2 $4 $got $5; done
+Policy is valid.
+
+  [[32mPASS[0m] role:inventory-developer         sync   inventory/inventory-api-dev          -> yes (attendu yes)
+  [[32mPASS[0m] role:inventory-developer         sync   inventory/inventory-api-prod         -> no  (attendu no)
+  [[32mPASS[0m] role:inventory-developer         delete inventory/inventory-api-dev          -> no  (attendu no)
+  [[32mPASS[0m] role:inventory-release-manager   sync   inventory/inventory-api-prod         -> yes (attendu yes)
+  [[32mPASS[0m] role:inventory-release-manager   delete inventory/inventory-api-prod         -> no  (attendu no)
+  [[32mPASS[0m] role:readonly                    get    inventory/inventory-api-prod         -> yes (attendu yes)
+  [[32mPASS[0m] role:readonly                    sync   inventory/inventory-api-dev          -> no  (attendu no)
+[exit code: 0]

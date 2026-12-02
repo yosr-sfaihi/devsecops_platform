@@ -3,7 +3,7 @@ environment: dev
 replicaCount: 2
 image:
   repository: localhost:5001/inventory-api
-  tag: "1.1.0"
+  tag: "20261202-fd42ad4"
 config:
   logLevel: debug
 autoscaling:
