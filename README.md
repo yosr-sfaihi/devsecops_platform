@@ -12,7 +12,7 @@
 
 ---
 
-## Points clés pour un recruteur
+## Points clés
 
 | Domaine | Ce qui est démontré (et **exécuté réellement** — voir `evidence/`) |
 |---|---|
