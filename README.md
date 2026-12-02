@@ -152,21 +152,3 @@ Voir [docs/localstack-vs-aws.md](docs/localstack-vs-aws.md).
 
 ---
 
-## Preuves d'exécution
-
-Toutes les étapes ont été **réellement exécutées en CLI** ; les sorties brutes sont dans [`evidence/logs/`](evidence/logs/) et rassemblées dans `preuves-execution-captures.pdf`.
-
-## Documentation
-
-| Document | Contenu |
-|---|---|
-| [docs/getting-started.md](docs/getting-started.md) | Installation et rejeu pas-à-pas, vérifications attendues |
-| [docs/architecture.md](docs/architecture.md) | Composants, flux, choix techniques |
-| [docs/security.md](docs/security.md) | IAM, RBAC, Trivy, durcissement, modèle de menaces |
-| [docs/cicd-gitops.md](docs/cicd-gitops.md) | Pipeline, gates, promotion, ArgoCD |
-| [docs/localstack-vs-aws.md](docs/localstack-vs-aws.md) | Différences et bascule vers un vrai compte AWS |
-| [docs/troubleshooting.md](docs/troubleshooting.md) | FAQ et dépannage (incluant les problèmes réellement rencontrés) |
-
-## Licence
-
-MIT
