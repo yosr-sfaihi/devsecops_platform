@@ -49,3 +49,4 @@ scripts/sandbox/argocd-image/helm
 .idea/
 .vscode/
 *.tgz
+.ci-reports/

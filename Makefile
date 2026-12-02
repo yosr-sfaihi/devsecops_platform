@@ -42,7 +42,7 @@ push: ## Push the image to the registry
 
 ## ---------- security ----------
 scan-fs: ## Trivy fs (deps + secrets + misconfig)
-	trivy fs --config trivy.yaml --ignorefile .trivyignore --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --skip-dirs app/.venv,terraform/.terraform,scripts/sandbox,evidence .
+	trivy fs --config trivy.yaml --ignorefile .trivyignore --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 1 --skip-dirs app/.venv,terraform/.terraform,scripts/sandbox,evidence,.ci-reports .
 
 scan-iac: ## Trivy config (Terraform both profiles, Helm, K8s, ArgoCD)
 	trivy config --exit-code 1 --tf-vars terraform/localstack.tfvars terraform/
