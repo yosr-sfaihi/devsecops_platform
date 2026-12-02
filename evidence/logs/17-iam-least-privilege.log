@@ -1,0 +1,24 @@
+# IAM moindre privilege - matrice de tests sur les roles deployes (identite INTER permissions boundary)
+$ scripts/iam-least-privilege-test.sh
+Moteur d'evaluation : evaluator   (CLI : scripts/aws-local.sh)
+Role CI (GitHub OIDC) : push sur UN seul repo ECR, rien d'autre
+  [[32mPASS[0m] ci-pipeline       ecr:PutImage              repository/devsecops-gitops/inventory-api        -> ALLOWED (allowed)
+  [[32mPASS[0m] ci-pipeline       ecr:GetAuthorizationToken *                                                -> ALLOWED (allowed)
+  [[32mPASS[0m] ci-pipeline       ecr:PutImage              repository/other-team/payments                   -> DENIED  (implicitDeny)
+  [[32mPASS[0m] ci-pipeline       ecr:DeleteRepository      repository/devsecops-gitops/inventory-api        -> DENIED  (implicitDeny)
+  [[32mPASS[0m] ci-pipeline       eks:DescribeCluster       cluster/devsecops-gitops-dev                     -> DENIED  (implicitDeny)
+  [[32mPASS[0m] ci-pipeline       s3:GetObject              devsecops-gitops-dev-app-data/inventory/x        -> DENIED  (implicitDeny)
+  [[32mPASS[0m] ci-pipeline       iam:CreateUser            *                                                -> DENIED  (implicitDeny)
+Role k8s-deployer : DescribeCluster uniquement (droits K8s via RBAC)
+  [[32mPASS[0m] k8s-deployer      eks:DescribeCluster       cluster/devsecops-gitops-dev                     -> ALLOWED (allowed)
+  [[32mPASS[0m] k8s-deployer      eks:DeleteCluster         cluster/devsecops-gitops-dev                     -> DENIED  (implicitDeny)
+  [[32mPASS[0m] k8s-deployer      ecr:PutImage              repository/devsecops-gitops/inventory-api        -> DENIED  (implicitDeny)
+Role app (IRSA) : lecture/ecriture sous le prefixe inventory/ d'UN bucket
+  [[32mPASS[0m] app-inventory-api s3:GetObject              devsecops-gitops-dev-app-data/inventory/report.json -> ALLOWED (allowed)
+  [[32mPASS[0m] app-inventory-api s3:PutObject              devsecops-gitops-dev-app-data/inventory/report.json -> ALLOWED (allowed)
+  [[32mPASS[0m] app-inventory-api s3:GetObject              devsecops-gitops-dev-app-data/secrets/db.txt     -> DENIED  (implicitDeny)
+  [[32mPASS[0m] app-inventory-api s3:DeleteObject           devsecops-gitops-dev-app-data/inventory/report.json -> DENIED  (implicitDeny)
+  [[32mPASS[0m] app-inventory-api ecr:PutImage              repository/devsecops-gitops/inventory-api        -> DENIED  (implicitDeny)
+
+Least privilege: all checks passed
+[exit code: 0]

@@ -1,0 +1,13 @@
+# DEV - auto-synced by ArgoCD, image tag bumped by CI on every push to main
+environment: dev
+replicaCount: 2
+image:
+  repository: localhost:5001/inventory-api
+  tag: "1.1.0"
+config:
+  logLevel: debug
+autoscaling:
+  enabled: false
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/devsecops-gitops-dev-app-inventory-api

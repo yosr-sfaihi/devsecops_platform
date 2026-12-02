@@ -1,0 +1,18 @@
+# Execution du conteneur + healthcheck Docker + smoke tests
+$ docker rm -f inventory-api-test >/dev/null 2>&1; docker run -d --name inventory-api-test -p 8080:8080 --read-only --cap-drop=ALL --security-opt no-new-privileges -e APP_ENV=docker localhost:5001/inventory-api:1.1.0 && timeout 60 bash -c "until [ \"\$(docker inspect -f {{.State.Health.Status}} inventory-api-test)\" = healthy ]; do sleep 2; done"; docker ps --filter name=inventory-api-test --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"; echo; docker exec inventory-api-test id; echo; app/scripts/smoke_test.sh http://localhost:8080; curl -s localhost:8080/version; echo; docker rm -f inventory-api-test >/dev/null
+a93153ef6607734003e1fefc62b17abad69904401f9d075fcfb07f70b07fe7ef
+NAMES                IMAGE                                STATUS
+inventory-api-test   localhost:5001/inventory-api:1.1.0   Up 6 seconds (healthy)
+
+uid=10001(app) gid=10001(app) groups=10001(app)
+
+Smoke testing http://localhost:8080
+  [32m[PASS][0m GET /healthz
+  [32m[PASS][0m GET /readyz
+  [32m[PASS][0m GET /version
+  [32m[PASS][0m POST /api/v1/items (id=1)
+  [32m[PASS][0m GET /api/v1/items/1
+  [32m[PASS][0m DELETE /api/v1/items/1 -> 204
+All smoke tests passed.
+{"app":"inventory-api","version":"1.0.0","image_tag":"1.1.0","environment":"docker","python":"3.13.18","uptime_seconds":5.7}
+[exit code: 0]

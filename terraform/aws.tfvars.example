@@ -1,0 +1,13 @@
+# Copy to aws.tfvars and adapt. Credentials come from your AWS profile / SSO / OIDC,
+# NEVER from this file.
+use_localstack          = false
+aws_region              = "eu-west-3"
+environment             = "dev"
+github_repository       = "<your-github-user>/devsecops-gitops-platform"
+enable_ecr              = true
+enable_eks              = true
+enable_nat_gateway      = true
+eks_cluster_version     = "1.31"
+# Private API endpoint only (secure default). Reach it through VPN / bastion / SSM.
+# Opening it (e.g. ["<your-ip>/32"]) is flagged CRITICAL by Trivy (AVD-AWS-0040).
+eks_public_access_cidrs = []

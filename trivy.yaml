@@ -1,0 +1,15 @@
+# Central Trivy policy used locally (make scan-*) and in CI.
+# Gate: the pipeline FAILS on CRITICAL vulnerabilities that have a fix available.
+severity:
+  - CRITICAL
+  - HIGH
+scan:
+  skip-dirs:
+    - app/.venv
+    - "**/.terraform"
+    - scripts/sandbox
+vulnerability:
+  ignore-unfixed: true
+misconfiguration:
+  terraform:
+    exclude-downloaded-modules: true

@@ -1,0 +1,5 @@
+# Validation des workflows GitHub Actions (actionlint)
+$ actionlint -version | head -1; actionlint -color .github/workflows/ci-cd.yml .github/workflows/promote-prod.yml && echo "actionlint: 0 erreur sur ci-cd.yml et promote-prod.yml"
+1.7.7
+actionlint: 0 erreur sur ci-cd.yml et promote-prod.yml
+[exit code: 0]

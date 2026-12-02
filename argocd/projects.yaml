@@ -1,0 +1,57 @@
+# AppProject = the RBAC boundary of GitOps: which repo, which cluster/namespaces,
+# which kinds of resources an Application may deploy.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Cluster-level platform config (namespaces, quotas, RBAC)
+  sourceRepos:
+    - https://github.com/YOUR_GITHUB_USER/devsecops-gitops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - {group: "", kind: Namespace}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRole}
+    - {group: rbac.authorization.k8s.io, kind: ClusterRoleBinding}
+  namespaceResourceWhitelist:
+    - {group: "", kind: ResourceQuota}
+    - {group: "", kind: LimitRange}
+    - {group: rbac.authorization.k8s.io, kind: Role}
+    - {group: rbac.authorization.k8s.io, kind: RoleBinding}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: inventory
+  namespace: argocd
+spec:
+  description: inventory-api application team - namespaced resources only
+  sourceRepos:
+    - https://github.com/YOUR_GITHUB_USER/devsecops-gitops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: inventory-dev
+    - server: https://kubernetes.default.svc
+      namespace: inventory-prod
+  clusterResourceWhitelist: []          # NO cluster-scoped resources
+  namespaceResourceWhitelist:
+    - {group: "", kind: ConfigMap}
+    - {group: "", kind: Service}
+    - {group: "", kind: ServiceAccount}
+    - {group: apps, kind: Deployment}
+    - {group: policy, kind: PodDisruptionBudget}
+    - {group: autoscaling, kind: HorizontalPodAutoscaler}
+    - {group: networking.k8s.io, kind: NetworkPolicy}
+    - {group: rbac.authorization.k8s.io, kind: Role}
+    - {group: rbac.authorization.k8s.io, kind: RoleBinding}
+  namespaceResourceBlacklist:
+    - {group: "", kind: Secret}          # secrets come from a secret manager, never from Git
+  roles:
+    - name: ci-sync
+      description: Can only read and sync the inventory applications
+      policies:
+        - p, proj:inventory:ci-sync, applications, get, inventory/*, allow
+        - p, proj:inventory:ci-sync, applications, sync, inventory/*, allow

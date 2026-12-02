@@ -1,0 +1,51 @@
+# --- Secrets / credentials (never commit) ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+**/credentials
+**/.aws/
+kubeconfig*
+*.kubeconfig
+
+# --- Terraform ---
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform/aws.tfvars
+terraform/backend.tf
+.terraformrc
+terraform.rc
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Sandbox-only binaries (re-downloaded by the script) ---
+scripts/sandbox/argocd-image/argocd
+scripts/sandbox/argocd-image/helm
+
+# --- Misc ---
+.DS_Store
+*.swp
+*.log
+!evidence/logs/*.log
+.idea/
+.vscode/
+*.tgz

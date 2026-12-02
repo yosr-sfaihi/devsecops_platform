@@ -1,0 +1,22 @@
+# Build de l image Docker 1.1.0 multi-stage (Debian 13, non-root, healthcheck)
+$ docker build --network host --secret id=proxy_ca,src=/root/.ccr/ca-bundle.crt --build-arg HTTPS_PROXY=$HTTPS_PROXY --build-arg OS_PATCH=false --build-arg IMAGE_TAG=1.1.0 -t localhost:5001/inventory-api:1.1.0 app/ 2>&1 | grep -E "^#[0-9]+ \[(builder|runtime)|WARNING|Successfully installed|naming to|ERROR" | cut -c1-160 | awk "!seen[\$0]++"; echo; docker images localhost:5001/inventory-api; docker inspect localhost:5001/inventory-api:1.1.0 --format "User={{.Config.User}}  Healthcheck={{.Config.Healthcheck.Test}}  Expose={{.Config.ExposedPorts}}"
+#7 [builder 1/5] FROM docker.io/library/python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+#8 [builder 2/5] WORKDIR /build
+#9 [builder 3/5] RUN python -m venv /opt/venv
+#10 [builder 4/5] COPY requirements.txt .
+#11 [builder 5/5] RUN --mount=type=secret,id=proxy_ca     if [ -s /run/secrets/proxy_ca ]; then export PIP_CERT=/run/secrets/proxy_ca; fi     && pip install --u
+#12 [runtime 2/5] RUN --mount=type=secret,id=proxy_ca     if [ "false" = "true" ]; then     sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/s
+#12 0.056 WARNING: OS packages NOT patched (OS_PATCH=false)
+#12 1.195 WARNING: Skipping setuptools as it is not installed.
+#12 1.197 WARNING: Skipping wheel as it is not installed.
+#12 1.197 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering
+#13 [runtime 3/5] COPY --from=builder /opt/venv /opt/venv
+#14 [runtime 4/5] WORKDIR /app
+#15 [runtime 5/5] COPY --chown=10001:10001 src/ ./src/
+#16 naming to localhost:5001/inventory-api:1.1.0 done
+
+IMAGE                                ID             DISK USAGE   CONTENT SIZE   EXTRA
+localhost:5001/inventory-api:1.0.0   38010aa932c8        225MB         54.2MB        
+localhost:5001/inventory-api:1.1.0   3712f7561130        201MB         48.7MB        
+User=10001:10001  Healthcheck=[CMD python -m inventory_api.healthcheck]  Expose=map[8080/tcp:{}]
+[exit code: 0]

@@ -1,0 +1,52 @@
+# Trivy image - GATE CI : echec si CRITICAL corrigeable (exit-code 1)
+$ trivy image --skip-db-update --no-progress --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 localhost:5001/inventory-api:1.1.0 2>&1 | grep -vE "^20.*WARN"; echo "==> GATE PASSED: aucune vulnerabilite CRITICAL corrigeable"
+2026-12-02T19:44:06Z	INFO	Loaded	file_path="trivy.yaml"
+2026-12-02T19:44:06Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-02T19:44:06Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-02T19:44:06Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=87
+2026-12-02T19:44:06Z	INFO	Number of language-specific files	num=1
+2026-12-02T19:44:06Z	INFO	[python-pkg] Detecting vulnerabilities...
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ localhost:5001/inventory-api:1.1.0 (debian 13.8)                                 │   debian   │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/annotated_doc-0.0.7.dist-info/METADATA     │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/annotated_types-0.8.0.dist-info/METADATA   │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/anyio-4.16.0.dist-info/METADATA            │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/click-8.5.1.dist-info/METADATA             │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/fastapi-0.165.0.dist-info/METADATA         │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/h11-0.16.0.dist-info/METADATA              │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/idna-3.20.dist-info/METADATA               │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/opentelemetry_api-1.45.3.dist-info/METADA- │ python-pkg │        0        │
+│ TA                                                                               │            │                 │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/pydantic-2.14.4.dist-info/METADATA         │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/pydantic_core-2.50.5.dist-info/METADATA    │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/starlette-1.10.0.dist-info/METADATA        │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/typing_extensions-4.16.0.dist-info/METADA- │ python-pkg │        0        │
+│ TA                                                                               │            │                 │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/typing_inspection-0.4.5.dist-info/METADATA │ python-pkg │        0        │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┤
+│ opt/venv/lib/python3.13/site-packages/uvicorn-0.55.0.dist-info/METADATA          │ python-pkg │        0        │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+==> GATE PASSED: aucune vulnerabilite CRITICAL corrigeable
+[exit code: 0]

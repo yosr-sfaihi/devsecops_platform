@@ -1,0 +1,32 @@
+{{- if .Values.rbac.create -}}
+# Least privilege for the application ServiceAccount:
+# read-only access to ITS OWN ConfigMap, nothing else (no secrets, no list, no watch).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "inventory-api.fullname" . }}-app
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "inventory-api.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["{{ include "inventory-api.fullname" . }}-config"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "inventory-api.fullname" . }}-app
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "inventory-api.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "inventory-api.fullname" . }}-app
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "inventory-api.serviceAccountName" . }}
+    namespace: {{ .Release.Namespace }}
+{{- end }}

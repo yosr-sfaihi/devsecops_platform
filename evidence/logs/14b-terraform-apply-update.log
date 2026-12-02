@@ -1,0 +1,20 @@
+# terraform apply - mise a jour en place (trust policy IRSA -> namespace inventory-dev)
+$ cd terraform && terraform apply -no-color -input=false -auto-approve -var-file=localstack.tfvars | grep -E "~ |will be updated|Apply complete|system:serviceaccount" | grep -vE "^\s+~ (id|tags)" | head -20 && ../scripts/aws-local.sh iam get-role --role-name devsecops-gitops-dev-app-inventory-api --query "Role.AssumeRolePolicyDocument.Statement[0].Condition" --output json
+  ~ update in-place
+  # module.iam.aws_iam_role.app will be updated in-place
+  ~ resource "aws_iam_role" "app" {
+      ~ assume_role_policy    = jsonencode(
+          ~ {
+              ~ Statement = [
+                  ~ {
+                      ~ Condition = {
+                          ~ StringEquals = {
+                              ~ "oidc.eks.eu-west-3.amazonaws.com/id/LOCALDEMO0000000000000000000000:sub" = "system:serviceaccount:inventory:inventory-api" -> "system:serviceaccount:inventory-dev:inventory-api"
+Apply complete! Resources: 0 added, 1 changed, 0 destroyed.
+{
+    "StringEquals": {
+        "oidc.eks.eu-west-3.amazonaws.com/id/LOCALDEMO0000000000000000000000:aud": "sts.amazonaws.com",
+        "oidc.eks.eu-west-3.amazonaws.com/id/LOCALDEMO0000000000000000000000:sub": "system:serviceaccount:inventory-dev:inventory-api"
+    }
+}
+[exit code: 0]

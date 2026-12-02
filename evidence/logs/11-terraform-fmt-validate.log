@@ -1,0 +1,6 @@
+# terraform fmt -check + terraform validate
+$ cd terraform && terraform fmt -check -recursive -diff && echo "fmt: OK (aucune difference)" && terraform validate -no-color
+fmt: OK (aucune difference)
+Success! The configuration is valid.
+
+[exit code: 0]

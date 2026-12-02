@@ -1,0 +1,32 @@
+# Trivy config - scan IaC Terraform APRES correction (profils LocalStack + AWS complet) - GATE exit-code 1
+$ for f in localstack.tfvars aws.tfvars.example; do echo "### Profil: terraform/$f"; trivy config --skip-check-update --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL --tf-vars terraform/$f terraform/ 2>&1 | grep -v INFO | sed -n "/Report Summary/,/Clean/p" || exit 1; echo; done; echo "==> GATE PASSED : 0 misconfiguration (LOW a CRITICAL) sur les deux profils"
+### Profil: terraform/localstack.tfvars
+Report Summary
+
+┌─────────────────────────┬───────────┬───────────────────┐
+│         Target          │   Type    │ Misconfigurations │
+├─────────────────────────┼───────────┼───────────────────┤
+│ .                       │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ modules/storage/main.tf │ terraform │         0         │
+└─────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+### Profil: terraform/aws.tfvars.example
+Report Summary
+
+┌─────────────────────────┬───────────┬───────────────────┐
+│         Target          │   Type    │ Misconfigurations │
+├─────────────────────────┼───────────┼───────────────────┤
+│ .                       │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ modules/storage/main.tf │ terraform │         0         │
+└─────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+==> GATE PASSED : 0 misconfiguration (LOW a CRITICAL) sur les deux profils
+[exit code: 0]

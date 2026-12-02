@@ -1,0 +1,62 @@
+# Trivy config Terraform (AVANT correction) - CRITICAL AVD-AWS-0040 detecte : endpoint EKS public
+$ echo "### Profil LocalStack (localstack.tfvars)"; trivy config --skip-check-update --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL --tf-vars terraform/localstack.tfvars terraform/ 2>&1 | grep -v INFO; echo; echo "### Profil AWS reel (aws.tfvars.example : ECR + EKS + NAT actives)"; trivy config --skip-check-update --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL --tf-vars terraform/aws.tfvars.example terraform/ 2>&1 | grep -v INFO
+### Profil LocalStack (localstack.tfvars)
+
+Report Summary
+
+┌─────────────────────────┬───────────┬───────────────────┐
+│         Target          │   Type    │ Misconfigurations │
+├─────────────────────────┼───────────┼───────────────────┤
+│ .                       │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ modules/storage/main.tf │ terraform │         0         │
+└─────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+### Profil AWS reel (aws.tfvars.example : ECR + EKS + NAT actives)
+
+Report Summary
+
+┌─────────────────────────┬───────────┬───────────────────┐
+│         Target          │   Type    │ Misconfigurations │
+├─────────────────────────┼───────────┼───────────────────┤
+│ .                       │ terraform │         0         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ modules/eks/main.tf     │ terraform │         1         │
+├─────────────────────────┼───────────┼───────────────────┤
+│ modules/storage/main.tf │ terraform │         0         │
+└─────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+modules/eks/main.tf (terraform)
+===============================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 1)
+
+AVD-AWS-0040 (CRITICAL): Public cluster access is enabled.
+════════════════════════════════════════
+EKS clusters are available publicly by default, this should be explicitly disabled in the vpc_config of the EKS cluster resource.
+
+
+See https://avd.aquasec.com/misconfig/avd-aws-0040
+────────────────────────────────────────
+ modules/eks/main.tf:15
+   via modules/eks/main.tf:12-17 (vpc_config)
+    via modules/eks/main.tf:7-35 (aws_eks_cluster.this)
+     via main.tf:57-69 (module.eks[0])
+────────────────────────────────────────
+   7   resource "aws_eks_cluster" "this" {
+   .   
+  15 [     endpoint_public_access  = length(var.public_access_cidrs) > 0
+  ..   
+  35   }
+────────────────────────────────────────
+
+
+[exit code: 1]

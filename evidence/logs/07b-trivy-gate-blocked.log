@@ -1,0 +1,39 @@
+# Trivy image - demonstration du GATE qui BLOQUE une image vulnerable (alpine:3.12.0)
+$ trivy image --skip-db-update --no-progress -q --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 alpine:3.12.0; rc=$?; echo; echo "trivy exit code = $rc  ==> GATE FAILED : le pipeline s arrete, l image n est PAS poussee"; exit 0
+
+Report Summary
+
+┌───────────────────────────────┬────────┬─────────────────┐
+│            Target             │  Type  │ Vulnerabilities │
+├───────────────────────────────┼────────┼─────────────────┤
+│ alpine:3.12.0 (alpine 3.12.0) │ alpine │        4        │
+└───────────────────────────────┴────────┴─────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+alpine:3.12.0 (alpine 3.12.0)
+=============================
+Total: 4 (CRITICAL: 4)
+
+┌──────────────┬────────────────┬──────────┬────────┬───────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│   Library    │ Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                            Title                             │
+├──────────────┼────────────────┼──────────┼────────┼───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ apk-tools    │ CVE-2021-36159 │ CRITICAL │ fixed  │ 2.10.5-r1         │ 2.10.7-r0     │ libfetch: an out of boundary read while libfetch uses strtol │
+│              │                │          │        │                   │               │ to parse...                                                  │
+│              │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2021-36159                   │
+├──────────────┼────────────────┤          │        ├───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libcrypto1.1 │ CVE-2021-3711  │          │        │ 1.1.1g-r0         │ 1.1.1l-r0     │ openssl: SM2 Decryption Buffer Overflow                      │
+│              │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2021-3711                    │
+├──────────────┤                │          │        │                   │               │                                                              │
+│ libssl1.1    │                │          │        │                   │               │                                                              │
+│              │                │          │        │                   │               │                                                              │
+├──────────────┼────────────────┤          │        ├───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ zlib         │ CVE-2022-37434 │          │        │ 1.2.11-r3         │ 1.2.12-r2     │ zlib: heap-based buffer over-read and overflow in inflate()  │
+│              │                │          │        │                   │               │ in inflate.c via a...                                        │
+│              │                │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2022-37434                   │
+└──────────────┴────────────────┴──────────┴────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
+
+trivy exit code = 1  ==> GATE FAILED : le pipeline s arrete, l image n est PAS poussee
+[exit code: 0]

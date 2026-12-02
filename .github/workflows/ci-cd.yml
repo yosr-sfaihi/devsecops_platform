@@ -1,0 +1,270 @@
+name: ci-cd
+
+# lint/tests -> Trivy IaC + FS -> build -> Trivy image (gate) -> push -> GitOps bump (ArgoCD syncs)
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**.md", "evidence/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_NAME: inventory-api
+  TRIVY_VERSION: v0.62.1
+  # Registry: ECR when the repo variable AWS_ROLE_ARN is set (OIDC, no static keys),
+  # otherwise GitHub Container Registry (works out of the box).
+  AWS_REGION: ${{ vars.AWS_REGION || 'eu-west-3' }}
+
+jobs:
+  # ---------------------------------------------------------------- 1. quality
+  lint-test:
+    name: Lint & unit tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: app/requirements-dev.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Ruff (lint + format)
+        run: |
+          ruff check src tests
+          ruff format --check src tests
+
+      - name: Pytest
+        run: pytest -v -o addopts="" --junitxml=pytest-report.xml
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-report
+          path: app/pytest-report.xml
+
+  iac-validate:
+    name: Terraform & Helm validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.10.5
+
+      - name: terraform fmt / init / validate
+        working-directory: terraform
+        run: |
+          terraform fmt -check -recursive -diff
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+
+      - name: helm lint (dev + prod)
+        run: |
+          helm lint helm/inventory-api --strict -f helm/inventory-api/values-dev.yaml
+          helm lint helm/inventory-api --strict -f helm/inventory-api/values-prod.yaml
+
+  # --------------------------------------------------- 2. security (shift-left)
+  trivy-iac-fs:
+    name: Trivy - IaC, K8s manifests, repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to GitHub code scanning
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin ${TRIVY_VERSION}
+
+      - name: trivy fs - dependencies, secrets, misconfigurations (gate)
+        run: |
+          trivy fs --config trivy.yaml --ignorefile .trivyignore \
+            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL \
+            --exit-code 1 --skip-dirs evidence,scripts/sandbox .
+
+      - name: trivy config - Terraform (LocalStack + full AWS profile)
+        run: |
+          for f in localstack.tfvars aws.tfvars.example; do
+            trivy config --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL \
+              --tf-vars terraform/$f terraform/
+          done
+
+      - name: trivy config - Helm chart (dev + prod) & K8s / ArgoCD manifests
+        run: |
+          ECR="123456789012.dkr.ecr.${AWS_REGION}.amazonaws.com/devsecops-gitops/inventory-api"
+          for env in dev prod; do
+            trivy config --ignorefile .trivyignore --exit-code 1 \
+              --severity LOW,MEDIUM,HIGH,CRITICAL \
+              --helm-values helm/inventory-api/values-$env.yaml \
+              --helm-set image.repository=$ECR helm/inventory-api
+          done
+          trivy config --ignorefile .trivyignore --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL k8s/
+          trivy config --ignorefile .trivyignore --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL argocd/
+
+      - name: trivy fs - SARIF report
+        if: always()
+        run: |
+          trivy fs --ignorefile .trivyignore --scanners vuln,secret,misconfig \
+            --format sarif --output trivy-fs.sarif --skip-dirs evidence,scripts/sandbox .
+
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+  # ------------------------------------------------ 3. build, scan image, push
+  build-scan-push:
+    name: Build, Trivy image gate, push
+    runs-on: ubuntu-latest
+    needs: [lint-test, iac-validate, trivy-iac-fs]
+    permissions:
+      contents: read
+      packages: write          # GHCR push
+      id-token: write          # AWS OIDC (ECR)
+      security-events: write
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute image name & immutable tag
+        id: meta
+        env:
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+        run: |
+          TAG="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          if [ -n "$AWS_ROLE_ARN" ]; then
+            IMAGE="${ECR_REGISTRY}/devsecops-gitops/${IMAGE_NAME}"
+          else
+            IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}"
+          fi
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG"     >> "$GITHUB_OUTPUT"
+          echo "Image: $IMAGE:$TAG"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build (load locally for scanning, not pushed yet)
+        uses: docker/build-push-action@v6
+        with:
+          context: app
+          load: true
+          push: false
+          tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          build-args: IMAGE_TAG=${{ steps.meta.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Install Trivy
+        run: |
+          curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sh -s -- -b /usr/local/bin ${TRIVY_VERSION}
+
+      - name: Trivy image - report HIGH/CRITICAL
+        run: |
+          trivy image --config trivy.yaml --scanners vuln \
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+
+      - name: Trivy image - GATE (fail on fixable CRITICAL)
+        run: |
+          trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --exit-code 1 \
+            --ignorefile .trivyignore \
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+
+      - name: SBOM (CycloneDX) + SARIF
+        if: always()
+        run: |
+          IMG=${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+          trivy image --format cyclonedx --output sbom.cdx.json "$IMG"
+          trivy image --scanners vuln --format sarif --output trivy-image.sarif "$IMG"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image
+
+      # ---- push only from main, only after every gate passed ----
+      - name: Configure AWS credentials (OIDC -> least-privilege CI role)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Login to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN == ''
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push image
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: docker push ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+
+  # ------------------------------------------- 4. GitOps: declare the new version
+  gitops-update-dev:
+    name: GitOps - bump dev image tag (ArgoCD auto-sync)
+    runs-on: ubuntu-latest
+    needs: build-scan-push
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write          # commit the new tag; NO cluster credentials needed
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update helm/inventory-api/values-dev.yaml
+        env:
+          IMAGE: ${{ needs.build-scan-push.outputs.image }}
+          TAG: ${{ needs.build-scan-push.outputs.tag }}
+        run: |
+          yq -i '.image.repository = strenv(IMAGE) | .image.tag = strenv(TAG)' \
+            helm/inventory-api/values-dev.yaml
+          git diff
+
+      - name: Commit & push (ArgoCD picks it up)
+        env:
+          TAG: ${{ needs.build-scan-push.outputs.tag }}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/inventory-api/values-dev.yaml
+          git commit -m "chore(gitops): deploy inventory-api ${TAG} to dev [skip ci]" || exit 0
+          git push

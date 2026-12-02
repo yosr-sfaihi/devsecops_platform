@@ -1,0 +1,37 @@
+# "inventory-deployers" group (mapped from the AWS IAM role k8s-deployer through
+# an EKS access entry) - operate the app in DEV only:
+#   allowed : read workloads, events and logs, emergency `kubectl scale`
+#   denied  : Secrets, exec, delete, editing Deployments (changes go through Git +
+#             ArgoCD, which reverts manual drift), RBAC changes, other namespaces
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: inventory-deployer
+  namespace: inventory-dev
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    verbs: ["get", "patch", "update"]    # kubectl scale
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: inventory-deployers
+  namespace: inventory-dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: inventory-deployer
+subjects:
+  - kind: Group
+    name: inventory-deployers
+    apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,87 @@
+# terraform apply (LocalStack)
+$ cd terraform && terraform apply -no-color -input=false tfplan | grep -vE "Still creating|Creating\.\.\.|Reading\.\.\.|Read complete" 
+module.iam.aws_iam_role.eks_node: Creation complete after 2s [id=devsecops-gitops-dev-eks-node]
+module.iam.aws_iam_role_policy_attachment.eks_node["AmazonEKSWorkerNodePolicy"]: Creation complete after 0s [id=devsecops-gitops-dev-eks-node-20261202194904669200000001]
+module.iam.aws_iam_role_policy_attachment.eks_node["AmazonEKS_CNI_Policy"]: Creation complete after 0s [id=devsecops-gitops-dev-eks-node-20261202194904681300000002]
+module.iam.aws_iam_role_policy_attachment.eks_node["AmazonEC2ContainerRegistryReadOnly"]: Creation complete after 0s [id=devsecops-gitops-dev-eks-node-20261202194904692500000003]
+module.network.aws_iam_role.flow_logs: Creation complete after 2s [id=devsecops-gitops-dev-vpc-flow-logs]
+module.iam.aws_iam_role.eks_cluster: Creation complete after 2s [id=devsecops-gitops-dev-eks-cluster]
+module.iam.aws_iam_role_policy_attachment.eks_cluster: Creation complete after 0s [id=devsecops-gitops-dev-eks-cluster-20261202194904745400000004]
+module.iam.aws_iam_openid_connect_provider.github: Creation complete after 2s [id=arn:aws:iam::000000000000:oidc-provider/token.actions.githubusercontent.com]
+module.iam.aws_iam_policy.boundary: Creation complete after 2s [id=arn:aws:iam::000000000000:policy/devsecops-gitops-dev-permissions-boundary]
+module.iam.aws_iam_role.ci: Creation complete after 0s [id=devsecops-gitops-dev-ci-pipeline]
+module.iam.aws_iam_role.deployer: Creation complete after 0s [id=devsecops-gitops-dev-k8s-deployer]
+module.iam.aws_iam_role_policy.deployer: Creation complete after 0s [id=devsecops-gitops-dev-k8s-deployer:eks-describe-cluster]
+module.storage.aws_s3_bucket.this["tfstate"]: Creation complete after 2s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket.this["app"]: Creation complete after 2s [id=devsecops-gitops-dev-app-data-000000000000]
+module.storage.aws_s3_bucket.this["logs"]: Creation complete after 2s [id=devsecops-gitops-dev-access-logs-000000000000]
+module.storage.aws_s3_bucket_public_access_block.this["logs"]: Creation complete after 0s [id=devsecops-gitops-dev-access-logs-000000000000]
+module.storage.aws_s3_bucket_logging.this["app"]: Creation complete after 0s [id=devsecops-gitops-dev-app-data-000000000000]
+module.storage.aws_s3_bucket_public_access_block.this["tfstate"]: Creation complete after 0s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket_logging.this["tfstate"]: Creation complete after 0s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket_public_access_block.this["app"]: Creation complete after 0s [id=devsecops-gitops-dev-app-data-000000000000]
+module.storage.aws_s3_bucket_ownership_controls.this["logs"]: Creation complete after 0s [id=devsecops-gitops-dev-access-logs-000000000000]
+module.storage.aws_s3_bucket_ownership_controls.this["app"]: Creation complete after 0s [id=devsecops-gitops-dev-app-data-000000000000]
+module.storage.aws_s3_bucket_ownership_controls.this["tfstate"]: Creation complete after 0s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket_policy.this["app"]: Creation complete after 0s [id=devsecops-gitops-dev-app-data-000000000000]
+module.storage.aws_s3_bucket_policy.this["tfstate"]: Creation complete after 0s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket_policy.this["logs"]: Creation complete after 0s [id=devsecops-gitops-dev-access-logs-000000000000]
+module.storage.aws_s3_bucket_versioning.this["app"]: Creation complete after 1s [id=devsecops-gitops-dev-app-data-000000000000]
+module.storage.aws_s3_bucket_versioning.this["tfstate"]: Creation complete after 1s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket_versioning.this["logs"]: Creation complete after 1s [id=devsecops-gitops-dev-access-logs-000000000000]
+module.network.aws_vpc.this: Creation complete after 10s [id=vpc-31114362f7833cb1e]
+module.network.aws_subnet.public[0]: Creation complete after 1s [id=subnet-1c9bc6dd89cc2f50f]
+module.network.aws_subnet.public[1]: Creation complete after 1s [id=subnet-379e4c5c7b411d331]
+module.network.aws_subnet.private[1]: Creation complete after 1s [id=subnet-5ec3bc62c6906cb65]
+module.network.aws_subnet.private[0]: Creation complete after 1s [id=subnet-847f3d30882467fce]
+module.network.aws_internet_gateway.this: Creation complete after 1s [id=igw-fef81e8319c2bdae9]
+module.network.aws_default_security_group.default: Creation complete after 1s [id=sg-3ed6d9efaafa2b069]
+module.network.aws_route_table.public: Creation complete after 1s [id=rtb-8fd3929fb931e07eb]
+module.network.aws_route_table.private: Creation complete after 1s [id=rtb-f8e3308e2e62d29ed]
+module.network.aws_route_table_association.public[1]: Creation complete after 0s [id=rtbassoc-468a118dbbd71f116]
+module.network.aws_route_table_association.public[0]: Creation complete after 0s [id=rtbassoc-4fb01d33fccf6c58e]
+module.network.aws_route_table_association.private[0]: Creation complete after 0s [id=rtbassoc-878818052bd93ab1e]
+module.network.aws_route_table_association.private[1]: Creation complete after 0s [id=rtbassoc-f3d19e2ba70122614]
+module.network.aws_route.public_internet: Creation complete after 0s [id=r-rtb-8fd3929fb931e07eb1080289494]
+module.storage.aws_kms_key.this: Creation complete after 14s [id=301b2f67-5ead-413f-b2a8-299ba48a3172]
+module.storage.aws_kms_alias.this: Creation complete after 0s [id=alias/devsecops-gitops-dev]
+module.iam.aws_iam_openid_connect_provider.eks: Creation complete after 0s [id=arn:aws:iam::000000000000:oidc-provider/oidc.eks.eu-west-3.amazonaws.com/id/LOCALDEMO0000000000000000000000]
+module.storage.aws_s3_bucket_server_side_encryption_configuration.this["tfstate"]: Creation complete after 0s [id=devsecops-gitops-dev-tfstate-000000000000]
+module.storage.aws_s3_bucket_server_side_encryption_configuration.this["app"]: Creation complete after 0s [id=devsecops-gitops-dev-app-data-000000000000]
+module.iam.aws_iam_role_policy.ci: Creation complete after 0s [id=devsecops-gitops-dev-ci-pipeline:ecr-push-single-repo]
+module.storage.aws_s3_bucket_server_side_encryption_configuration.this["logs"]: Creation complete after 0s [id=devsecops-gitops-dev-access-logs-000000000000]
+module.iam.aws_iam_role.app: Creation complete after 0s [id=devsecops-gitops-dev-app-inventory-api]
+module.iam.aws_iam_role_policy.app: Creation complete after 0s [id=devsecops-gitops-dev-app-inventory-api:s3-app-prefix-rw]
+module.network.aws_cloudwatch_log_group.flow_logs: Creation complete after 0s [id=/vpc/devsecops-gitops-dev/flow-logs]
+module.network.aws_flow_log.this: Creation complete after 0s [id=fl-3dd6bbc513bba0fc6]
+module.network.aws_iam_role_policy.flow_logs: Creation complete after 0s [id=devsecops-gitops-dev-vpc-flow-logs:write-flow-logs]
+module.storage.aws_dynamodb_table.tf_locks: Creation complete after 1s [id=devsecops-gitops-dev-tf-locks]
+
+Apply complete! Resources: 56 added, 0 changed, 0 destroyed.
+
+Outputs:
+
+app_bucket = "devsecops-gitops-dev-app-data-000000000000"
+iam_roles = {
+  "app_irsa" = "arn:aws:iam::000000000000:role/devsecops-gitops-dev-app-inventory-api"
+  "ci_pipeline" = "arn:aws:iam::000000000000:role/devsecops-gitops-dev-ci-pipeline"
+  "eks_cluster" = "arn:aws:iam::000000000000:role/devsecops-gitops-dev-eks-cluster"
+  "eks_node" = "arn:aws:iam::000000000000:role/devsecops-gitops-dev-eks-node"
+  "k8s_deployer" = "arn:aws:iam::000000000000:role/devsecops-gitops-dev-k8s-deployer"
+}
+kms_key_arn = "arn:aws:kms:eu-west-3:000000000000:key/301b2f67-5ead-413f-b2a8-299ba48a3172"
+permissions_boundary_arn = "arn:aws:iam::000000000000:policy/devsecops-gitops-dev-permissions-boundary"
+private_subnet_ids = [
+  "subnet-847f3d30882467fce",
+  "subnet-5ec3bc62c6906cb65",
+]
+public_subnet_ids = [
+  "subnet-1c9bc6dd89cc2f50f",
+  "subnet-379e4c5c7b411d331",
+]
+tf_state_backend = {
+  "bucket" = "devsecops-gitops-dev-tfstate-000000000000"
+  "lock_table" = "devsecops-gitops-dev-tf-locks"
+}
+vpc_id = "vpc-31114362f7833cb1e"
+[exit code: 0]

@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inventory-api-prod
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: inventory
+  source:
+    repoURL: https://github.com/YOUR_GITHUB_USER/devsecops-gitops-platform.git
+    targetRevision: main
+    path: helm/inventory-api
+    helm:
+      releaseName: inventory-api
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inventory-prod
+  # PROD: NO automated sync -> a human clicks "Sync" (or `argocd app sync`) after
+  # reviewing the diff. Promotion = a reviewed PR that bumps values-prod.yaml.
+  syncPolicy:
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - RespectIgnoreDifferences=true
+  # replicas may be changed by the HPA (prod) or an emergency `kubectl scale`
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
+  revisionHistoryLimit: 10

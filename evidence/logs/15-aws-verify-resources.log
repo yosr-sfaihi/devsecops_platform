@@ -1,0 +1,51 @@
+# Verification AWS CLI des ressources creees dans LocalStack
+$ A=scripts/aws-local.sh
+echo "== VPC / Subnets"; $A ec2 describe-vpcs --filters Name=tag:Project,Values=devsecops-gitops --query "Vpcs[].[VpcId,CidrBlock,Tags[?Key==\`Name\`]|[0].Value]" --output table
+$A ec2 describe-subnets --filters Name=tag:Project,Values=devsecops-gitops --query "sort_by(Subnets,&CidrBlock)[].[CidrBlock,AvailabilityZone,MapPublicIpOnLaunch,Tags[?Key==\`Tier\`]|[0].Value]" --output table
+echo "== Default SG verrouille (0 regle)"; $A ec2 describe-security-groups --filters Name=group-name,Values=default Name=vpc-id,Values=$(cd terraform && terraform output -raw vpc_id) --query "SecurityGroups[].{Ingress:length(IpPermissions),Egress:length(IpPermissionsEgress)}" --output table
+echo "== VPC Flow Logs"; $A ec2 describe-flow-logs --query "FlowLogs[].[FlowLogId,TrafficType,LogGroupName]" --output table
+echo "== IAM roles (avec permissions boundary)"; for r in ci-pipeline k8s-deployer app-inventory-api; do $A iam get-role --role-name devsecops-gitops-dev-$r --query "Role.[RoleName,PermissionsBoundary.PermissionsBoundaryArn]" --output text; done
+echo "== S3 buckets: chiffrement KMS + blocage acces public + versioning"; for b in $($A s3api list-buckets --query "Buckets[].Name" --output text); do printf "%-48s sse=%s  publicBlock=%s  versioning=%s\n" $b "$($A s3api get-bucket-encryption --bucket $b --query "ServerSideEncryptionConfiguration.Rules[0].ApplyServerSideEncryptionByDefault.SSEAlgorithm" --output text)" "$($A s3api get-public-access-block --bucket $b --query "PublicAccessBlockConfiguration.RestrictPublicBuckets" --output text)" "$($A s3api get-bucket-versioning --bucket $b --query Status --output text)"; done
+echo "== KMS rotation"; $A kms get-key-rotation-status --key-id alias/devsecops-gitops-dev --output text
+echo "== DynamoDB lock table"; $A dynamodb describe-table --table-name devsecops-gitops-dev-tf-locks --query "Table.[TableName,TableStatus,SSEDescription.Status,KeySchema[0].AttributeName]" --output text
+== VPC / Subnets
+-----------------------------------------------------------------------
+|                            DescribeVpcs                             |
++------------------------+---------------+----------------------------+
+|  vpc-31114362f7833cb1e |  10.20.0.0/16 |  devsecops-gitops-dev-vpc  |
++------------------------+---------------+----------------------------+
+-----------------------------------------------------
+|                  DescribeSubnets                  |
++----------------+--------------+--------+----------+
+|  10.20.0.0/24  |  eu-west-3a  |  False |  public  |
+|  10.20.1.0/24  |  eu-west-3b  |  False |  public  |
+|  10.20.10.0/24 |  eu-west-3a  |  False |  private |
+|  10.20.11.0/24 |  eu-west-3b  |  False |  private |
++----------------+--------------+--------+----------+
+== Default SG verrouille (0 regle)
+------------------------
+|DescribeSecurityGroups|
++---------+------------+
+| Egress  |  Ingress   |
++---------+------------+
+|  0      |  0         |
++---------+------------+
+== VPC Flow Logs
+-----------------------------------------
+|           DescribeFlowLogs            |
++-----------------------+------+--------+
+|  fl-3dd6bbc513bba0fc6 |  ALL |  None  |
++-----------------------+------+--------+
+== IAM roles (avec permissions boundary)
+devsecops-gitops-dev-ci-pipeline	arn:aws:iam::000000000000:policy/devsecops-gitops-dev-permissions-boundary
+devsecops-gitops-dev-k8s-deployer	arn:aws:iam::000000000000:policy/devsecops-gitops-dev-permissions-boundary
+devsecops-gitops-dev-app-inventory-api	arn:aws:iam::000000000000:policy/devsecops-gitops-dev-permissions-boundary
+== S3 buckets: chiffrement KMS + blocage acces public + versioning
+devsecops-gitops-dev-access-logs-000000000000    sse=aws:kms  publicBlock=True  versioning=Enabled
+devsecops-gitops-dev-app-data-000000000000       sse=aws:kms  publicBlock=True  versioning=Enabled
+devsecops-gitops-dev-tfstate-000000000000        sse=aws:kms  publicBlock=True  versioning=Enabled
+== KMS rotation
+alias/devsecops-gitops-dev	True	1827776944.459199	365
+== DynamoDB lock table
+devsecops-gitops-dev-tf-locks	ACTIVE	ENABLED	LockID
+[exit code: 0]

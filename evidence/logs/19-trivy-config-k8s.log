@@ -1,0 +1,93 @@
+# Trivy config - chart Helm (profil ECR), manifests plateforme K8s et ArgoCD - GATE exit-code 1
+$ ECR=123456789012.dkr.ecr.eu-west-3.amazonaws.com/devsecops-gitops/inventory-api
+for env in dev prod; do echo "### Chart Helm - values-$env.yaml (image ECR)"; trivy config --skip-check-update --ignorefile .trivyignore --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL --helm-values helm/inventory-api/values-$env.yaml --helm-set image.repository=$ECR helm/inventory-api 2>&1 | grep -v INFO | sed -n "/Report Summary/,/Clean/p" || exit 1; done
+for d in k8s argocd; do echo "### Manifests $d/"; trivy config --skip-check-update --ignorefile .trivyignore --exit-code 1 --severity LOW,MEDIUM,HIGH,CRITICAL $d/ 2>&1 | grep -v INFO | sed -n "/Report Summary/,/Clean/p" || exit 1; done
+echo "==> GATE PASSED : 0 misconfiguration"
+### Chart Helm - values-dev.yaml (image ECR)
+Report Summary
+
+┌───────────────────────────────┬──────┬───────────────────┐
+│            Target             │ Type │ Misconfigurations │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/configmap.yaml      │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/deployment.yaml     │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/networkpolicy.yaml  │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/pdb.yaml            │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/rbac.yaml           │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/service.yaml        │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/serviceaccount.yaml │ helm │         0         │
+└───────────────────────────────┴──────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+### Chart Helm - values-prod.yaml (image ECR)
+Report Summary
+
+┌───────────────────────────────┬──────┬───────────────────┐
+│            Target             │ Type │ Misconfigurations │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/configmap.yaml      │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/deployment.yaml     │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/hpa.yaml            │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/networkpolicy.yaml  │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/pdb.yaml            │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/rbac.yaml           │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/service.yaml        │ helm │         0         │
+├───────────────────────────────┼──────┼───────────────────┤
+│ templates/serviceaccount.yaml │ helm │         0         │
+└───────────────────────────────┴──────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+### Manifests k8s/
+Report Summary
+
+┌─────────────────────────────┬────────────┬───────────────────┐
+│           Target            │    Type    │ Misconfigurations │
+├─────────────────────────────┼────────────┼───────────────────┤
+│ platform/namespaces.yaml    │ kubernetes │         0         │
+├─────────────────────────────┼────────────┼───────────────────┤
+│ platform/quotas.yaml        │ kubernetes │         0         │
+├─────────────────────────────┼────────────┼───────────────────┤
+│ platform/rbac-deployer.yaml │ kubernetes │         0         │
+├─────────────────────────────┼────────────┼───────────────────┤
+│ platform/rbac-viewer.yaml   │ kubernetes │         0         │
+└─────────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+### Manifests argocd/
+Report Summary
+
+┌──────────────────────────────────────┬────────────┬───────────────────┐
+│                Target                │    Type    │ Misconfigurations │
+├──────────────────────────────────────┼────────────┼───────────────────┤
+│ applications/inventory-api-dev.yaml  │ kubernetes │         0         │
+├──────────────────────────────────────┼────────────┼───────────────────┤
+│ applications/inventory-api-prod.yaml │ kubernetes │         0         │
+├──────────────────────────────────────┼────────────┼───────────────────┤
+│ applications/platform.yaml           │ kubernetes │         0         │
+├──────────────────────────────────────┼────────────┼───────────────────┤
+│ argocd-rbac-cm.yaml                  │ kubernetes │         0         │
+├──────────────────────────────────────┼────────────┼───────────────────┤
+│ projects.yaml                        │ kubernetes │         0         │
+├──────────────────────────────────────┼────────────┼───────────────────┤
+│ root-app.yaml                        │ kubernetes │         0         │
+└──────────────────────────────────────┴────────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+==> GATE PASSED : 0 misconfiguration
+[exit code: 0]

@@ -1,0 +1,78 @@
+# Read-only ClusterRole (no Secrets!) reused in several namespaces through RoleBindings,
+# plus a minimal cluster-wide binding that only allows listing namespaces.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: inventory-viewer
+rules:
+  - apiGroups: ["", "apps", "policy", "autoscaling", "networking.k8s.io"]
+    resources:
+      - pods
+      - services
+      - configmaps
+      - events
+      - deployments
+      - replicasets
+      - poddisruptionbudgets
+      - horizontalpodautoscalers
+      - networkpolicies
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: inventory-viewers
+  namespace: inventory-dev
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: inventory-viewer
+subjects:
+  - kind: Group
+    name: inventory-viewers
+    apiGroup: rbac.authorization.k8s.io
+  - kind: Group
+    name: inventory-deployers
+    apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: inventory-viewers
+  namespace: inventory-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: inventory-viewer
+subjects:
+  - kind: Group
+    name: inventory-viewers
+    apiGroup: rbac.authorization.k8s.io
+  - kind: Group
+    name: inventory-deployers
+    apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: namespace-lister
+rules:
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: inventory-namespace-lister
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: namespace-lister
+subjects:
+  - kind: Group
+    name: inventory-viewers
+    apiGroup: rbac.authorization.k8s.io
+  - kind: Group
+    name: inventory-deployers
+    apiGroup: rbac.authorization.k8s.io

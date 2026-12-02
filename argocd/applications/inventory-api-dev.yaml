@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inventory-api-dev
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"     # after the platform app (namespaces, RBAC)
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: inventory
+  source:
+    repoURL: https://github.com/YOUR_GITHUB_USER/devsecops-gitops-platform.git
+    targetRevision: main
+    path: helm/inventory-api
+    helm:
+      releaseName: inventory-api
+      valueFiles:
+        - values.yaml
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inventory-dev
+  syncPolicy:
+    automated:            # DEV: every commit on main is deployed automatically
+      prune: true         # resources removed from Git are removed from the cluster
+      selfHeal: true      # manual drift (kubectl edit) is reverted
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
+      - PruneLast=true
+      - RespectIgnoreDifferences=true
+    retry:
+      limit: 5
+      backoff: {duration: 10s, factor: 2, maxDuration: 3m}
+  # replicas may be changed by the HPA (prod) or an emergency `kubectl scale`
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
+  revisionHistoryLimit: 10

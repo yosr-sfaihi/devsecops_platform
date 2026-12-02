@@ -1,0 +1,33 @@
+# helm lint (strict) + helm template (dev & prod)
+$ for env in dev prod; do helm lint helm/inventory-api --strict -f helm/inventory-api/values-$env.yaml; done; echo; echo "== Ressources rendues (dev)"; helm template inventory-api helm/inventory-api -n inventory-dev -f helm/inventory-api/values-dev.yaml | grep -E "^kind:" | sort | uniq -c; echo "== Ressources rendues (prod)"; helm template inventory-api helm/inventory-api -n inventory-prod -f helm/inventory-api/values-prod.yaml | grep -E "^kind:" | sort | uniq -c
+==> Linting helm/inventory-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting helm/inventory-api
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+
+== Ressources rendues (dev)
+      1 kind: ConfigMap
+      1 kind: Deployment
+      1 kind: NetworkPolicy
+      1 kind: Pod
+      1 kind: PodDisruptionBudget
+      1 kind: Role
+      1 kind: RoleBinding
+      1 kind: Service
+      1 kind: ServiceAccount
+== Ressources rendues (prod)
+      1 kind: ConfigMap
+      1 kind: Deployment
+      1 kind: HorizontalPodAutoscaler
+      1 kind: NetworkPolicy
+      1 kind: Pod
+      1 kind: PodDisruptionBudget
+      1 kind: Role
+      1 kind: RoleBinding
+      1 kind: Service
+      1 kind: ServiceAccount
+[exit code: 0]

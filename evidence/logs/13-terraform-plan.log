@@ -1,0 +1,76 @@
+# terraform plan (LocalStack)
+$ cd terraform && terraform plan -no-color -input=false -var-file=localstack.tfvars -out=tfplan | grep -E "^  # |^Plan:|Error|error" 
+  # module.iam.data.aws_iam_policy_document.app will be read during apply
+  # (config refers to values not yet known)
+  # module.iam.data.aws_iam_policy_document.app_assume will be read during apply
+  # (config refers to values not yet known)
+  # module.iam.data.aws_iam_policy_document.ci will be read during apply
+  # (config refers to values not yet known)
+  # module.iam.data.aws_iam_policy_document.ci_assume will be read during apply
+  # (config refers to values not yet known)
+  # module.iam.aws_iam_openid_connect_provider.eks will be created
+  # module.iam.aws_iam_openid_connect_provider.github will be created
+  # module.iam.aws_iam_policy.boundary will be created
+  # module.iam.aws_iam_role.app will be created
+  # module.iam.aws_iam_role.ci will be created
+  # module.iam.aws_iam_role.deployer will be created
+  # module.iam.aws_iam_role.eks_cluster will be created
+  # module.iam.aws_iam_role.eks_node will be created
+  # module.iam.aws_iam_role_policy.app will be created
+  # module.iam.aws_iam_role_policy.ci will be created
+  # module.iam.aws_iam_role_policy.deployer will be created
+  # module.iam.aws_iam_role_policy_attachment.eks_cluster will be created
+  # module.iam.aws_iam_role_policy_attachment.eks_node["AmazonEC2ContainerRegistryReadOnly"] will be created
+  # module.iam.aws_iam_role_policy_attachment.eks_node["AmazonEKSWorkerNodePolicy"] will be created
+  # module.iam.aws_iam_role_policy_attachment.eks_node["AmazonEKS_CNI_Policy"] will be created
+  # module.network.data.aws_iam_policy_document.flow_logs will be read during apply
+  # (config refers to values not yet known)
+  # module.network.aws_cloudwatch_log_group.flow_logs will be created
+  # module.network.aws_default_security_group.default will be created
+  # module.network.aws_flow_log.this will be created
+  # module.network.aws_iam_role.flow_logs will be created
+  # module.network.aws_iam_role_policy.flow_logs will be created
+  # module.network.aws_internet_gateway.this will be created
+  # module.network.aws_route.public_internet will be created
+  # module.network.aws_route_table.private will be created
+  # module.network.aws_route_table.public will be created
+  # module.network.aws_route_table_association.private[0] will be created
+  # module.network.aws_route_table_association.private[1] will be created
+  # module.network.aws_route_table_association.public[0] will be created
+  # module.network.aws_route_table_association.public[1] will be created
+  # module.network.aws_subnet.private[0] will be created
+  # module.network.aws_subnet.private[1] will be created
+  # module.network.aws_subnet.public[0] will be created
+  # module.network.aws_subnet.public[1] will be created
+  # module.network.aws_vpc.this will be created
+  # module.storage.data.aws_iam_policy_document.tls_only["app"] will be read during apply
+  # (config refers to values not yet known)
+  # module.storage.data.aws_iam_policy_document.tls_only["logs"] will be read during apply
+  # (config refers to values not yet known)
+  # module.storage.data.aws_iam_policy_document.tls_only["tfstate"] will be read during apply
+  # (config refers to values not yet known)
+  # module.storage.aws_dynamodb_table.tf_locks will be created
+  # module.storage.aws_kms_alias.this will be created
+  # module.storage.aws_kms_key.this will be created
+  # module.storage.aws_s3_bucket.this["app"] will be created
+  # module.storage.aws_s3_bucket.this["logs"] will be created
+  # module.storage.aws_s3_bucket.this["tfstate"] will be created
+  # module.storage.aws_s3_bucket_logging.this["app"] will be created
+  # module.storage.aws_s3_bucket_logging.this["tfstate"] will be created
+  # module.storage.aws_s3_bucket_ownership_controls.this["app"] will be created
+  # module.storage.aws_s3_bucket_ownership_controls.this["logs"] will be created
+  # module.storage.aws_s3_bucket_ownership_controls.this["tfstate"] will be created
+  # module.storage.aws_s3_bucket_policy.this["app"] will be created
+  # module.storage.aws_s3_bucket_policy.this["logs"] will be created
+  # module.storage.aws_s3_bucket_policy.this["tfstate"] will be created
+  # module.storage.aws_s3_bucket_public_access_block.this["app"] will be created
+  # module.storage.aws_s3_bucket_public_access_block.this["logs"] will be created
+  # module.storage.aws_s3_bucket_public_access_block.this["tfstate"] will be created
+  # module.storage.aws_s3_bucket_server_side_encryption_configuration.this["app"] will be created
+  # module.storage.aws_s3_bucket_server_side_encryption_configuration.this["logs"] will be created
+  # module.storage.aws_s3_bucket_server_side_encryption_configuration.this["tfstate"] will be created
+  # module.storage.aws_s3_bucket_versioning.this["app"] will be created
+  # module.storage.aws_s3_bucket_versioning.this["logs"] will be created
+  # module.storage.aws_s3_bucket_versioning.this["tfstate"] will be created
+Plan: 56 to add, 0 to change, 0 to destroy.
+[exit code: 0]

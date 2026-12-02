@@ -1,0 +1,13 @@
+# Real AWS only: remote state in the encrypted, versioned S3 bucket created by
+# module.storage, with DynamoDB state locking.
+# 1) terraform apply (local state)  2) cp backend.tf.example backend.tf
+# 3) terraform init -migrate-state
+terraform {
+  backend "s3" {
+    bucket         = "devsecops-gitops-dev-tfstate-<account-id>"
+    key            = "platform/terraform.tfstate"
+    region         = "eu-west-3"
+    dynamodb_table = "devsecops-gitops-dev-tf-locks"
+    encrypt        = true
+  }
+}

@@ -1,0 +1,22 @@
+# Tests unitaires pytest
+$ cd app && .venv/bin/pytest -v -o addopts="" -p no:warnings
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.3.5, pluggy-1.7.0 -- /home/user/devsecops-gitops-platform/app/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/user/devsecops-gitops-platform/app
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 8 items
+
+tests/test_main.py::test_liveness PASSED                                 [ 12%]
+tests/test_main.py::test_readiness PASSED                                [ 25%]
+tests/test_main.py::test_version_exposes_metadata PASSED                 [ 37%]
+tests/test_main.py::test_create_list_get_delete_item PASSED              [ 50%]
+tests/test_main.py::test_validation_rejects_bad_payloads[payload0] PASSED [ 62%]
+tests/test_main.py::test_validation_rejects_bad_payloads[payload1] PASSED [ 75%]
+tests/test_main.py::test_validation_rejects_bad_payloads[payload2] PASSED [ 87%]
+tests/test_main.py::test_delete_unknown_item_returns_404 PASSED          [100%]
+
+============================== 8 passed in 0.21s ===============================
+[exit code: 0]

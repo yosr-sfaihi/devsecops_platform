@@ -1,0 +1,12 @@
+# Accepted risks - every entry needs: reason, owner, review date.
+# Reviewed by: platform-team - next review: 2027-06-01
+
+# KSV-0032 / KSV-0033: "restrict images to Azure ACR / Google GCR" - cloud-specific checks
+# that can never pass on AWS. The AWS equivalent (KSV-0035, own ECR only) IS enforced.
+AVD-KSV-0032
+AVD-KSV-0033
+
+# KSV-0039 / KSV-0040: LimitRange and ResourceQuota ARE defined for every namespace in
+# k8s/platform/quotas.yaml; Trivy evaluates files one by one and cannot correlate them.
+AVD-KSV-0039
+AVD-KSV-0040

@@ -1,0 +1,15 @@
+# Trivy image 1.1.0 (APRES remediation) - rapport HIGH/CRITICAL
+$ trivy image --config trivy.yaml --skip-db-update --no-progress --scanners vuln --table-mode detailed localhost:5001/inventory-api:1.1.0 2>&1 | grep -vE "^20.*(INFO|WARN)"
+
+localhost:5001/inventory-api:1.1.0 (debian 13.8)
+================================================
+Total: 1 (HIGH: 1, CRITICAL: 0)
+
+┌──────────┬─────────────────┬──────────┬────────┬───────────────────┬──────────────────────┬──────────────────────────────────────────────────────────┐
+│ Library  │  Vulnerability  │ Severity │ Status │ Installed Version │    Fixed Version     │                          Title                           │
+├──────────┼─────────────────┼──────────┼────────┼───────────────────┼──────────────────────┼──────────────────────────────────────────────────────────┤
+│ libzstd1 │ CVE-2026-124851 │ HIGH     │ fixed  │ 1.5.7+dfsg-1      │ 1.5.7+dfsg-1+deb13u1 │ zstd: Zstandard Information Disclosure via Uninitialized │
+│          │                 │          │        │                   │                      │ Buffer                                                   │
+│          │                 │          │        │                   │                      │ https://avd.aquasec.com/nvd/cve-2026-124851              │
+└──────────┴─────────────────┴──────────┴────────┴───────────────────┴──────────────────────┴──────────────────────────────────────────────────────────┘
+[exit code: 0]

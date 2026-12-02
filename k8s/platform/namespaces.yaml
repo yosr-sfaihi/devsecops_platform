@@ -1,0 +1,23 @@
+# Namespaces with Pod Security Admission "restricted" ENFORCED:
+# privileged / root / hostPath / added capabilities pods are rejected at admission.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inventory-dev
+  labels:
+    environment: dev
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inventory-prod
+  labels:
+    environment: prod
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

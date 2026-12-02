@@ -1,0 +1,5 @@
+# Lint du code applicatif (ruff check + format)
+$ cd app && .venv/bin/ruff check src tests && .venv/bin/ruff format --check src tests
+All checks passed!
+5 files already formatted
+[exit code: 0]

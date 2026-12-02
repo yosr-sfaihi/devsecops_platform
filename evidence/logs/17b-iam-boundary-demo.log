@@ -1,0 +1,18 @@
+# Permissions boundary : meme avec une politique Admin (*:*) attachee par erreur, l escalade IAM reste bloquee
+$ A=scripts/aws-local.sh; R=devsecops-gitops-dev-ci-pipeline
+echo "1) Erreur humaine simulee : ajout d une politique inline Action=* Resource=* au role CI"
+$A iam put-role-policy --role-name $R --policy-name OOPS-admin --policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}" && echo "   -> politique OOPS-admin attachee"
+echo "2) Evaluation (identite INTER boundary) :"
+for a in iam:CreateUser iam:AttachRolePolicy organizations:LeaveOrganization s3:DeleteBucket ecr:PutImage; do printf "   %-34s -> %s\n" $a "$(python3 scripts/iam_policy_eval.py $R $a "*" $A)"; done
+echo "3) Nettoyage"; $A iam delete-role-policy --role-name $R --policy-name OOPS-admin && echo "   -> OOPS-admin supprimee"
+1) Erreur humaine simulee : ajout d une politique inline Action=* Resource=* au role CI
+   -> politique OOPS-admin attachee
+2) Evaluation (identite INTER boundary) :
+   iam:CreateUser                     -> explicitDeny (boundary)
+   iam:AttachRolePolicy               -> explicitDeny (boundary)
+   organizations:LeaveOrganization    -> explicitDeny (boundary)
+   s3:DeleteBucket                    -> implicitDeny (boundary)
+   ecr:PutImage                       -> allowed
+3) Nettoyage
+   -> OOPS-admin supprimee
+[exit code: 0]

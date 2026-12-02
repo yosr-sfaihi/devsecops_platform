@@ -1,0 +1,23 @@
+# Push de l image vers le registry (registry:2 local, equivalent ECR) + verification
+$ docker push localhost:5001/inventory-api:1.1.0 2>&1 | grep -vE "Preparing|Waiting|Pushing"; echo; echo "== Catalogue du registry"; curl -s http://localhost:5001/v2/_catalog; echo; curl -s http://localhost:5001/v2/inventory-api/tags/list; echo; echo "== Digest (immutable)"; docker inspect --format "{{index .RepoDigests 0}}" localhost:5001/inventory-api:1.1.0
+The push refers to repository [localhost:5001/inventory-api]
+44136fa355b3: Pushed
+c088b11f575c: Pushed
+e09a6725c160: Pushed
+0a69011ed158: Pushed
+a294bd712239: Pushed
+ea855d2c8108: Pushed
+1759d9c0b1cf: Pushed
+6d7b468f2d34: Pushed
+3b257888febe: Pushed
+40748add9f4f: Pushed
+1.1.0: digest: sha256:3712f75611307552bc68423fb02a302b01d7d3be0b8b32fafe0b97dddead49aa size: 856
+
+== Catalogue du registry
+{"repositories":["inventory-api"]}
+
+{"name":"inventory-api","tags":["1.1.0"]}
+
+== Digest (immutable)
+localhost:5001/inventory-api@sha256:3712f75611307552bc68423fb02a302b01d7d3be0b8b32fafe0b97dddead49aa
+[exit code: 0]

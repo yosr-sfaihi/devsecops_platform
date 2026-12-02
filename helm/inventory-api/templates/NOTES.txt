@@ -1,0 +1,6 @@
+inventory-api {{ .Values.image.tag }} deployed in namespace {{ .Release.Namespace }} ({{ .Values.environment }}).
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "inventory-api.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/version
+
+Run the in-cluster smoke test:  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}

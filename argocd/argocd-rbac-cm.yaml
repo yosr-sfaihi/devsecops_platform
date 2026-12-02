@@ -1,0 +1,21 @@
+# ArgoCD's own RBAC: read-only by default, sync rights scoped per project/env.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: argocd-rbac-cm
+    app.kubernetes.io/part-of: argocd
+data:
+  policy.default: role:readonly
+  scopes: "[groups]"
+  policy.csv: |
+    # developers: sync DEV only
+    p, role:inventory-developer, applications, get,  inventory/*, allow
+    p, role:inventory-developer, applications, sync, inventory/inventory-api-dev, allow
+    # release managers: sync DEV and PROD
+    p, role:inventory-release-manager, applications, get,  inventory/*, allow
+    p, role:inventory-release-manager, applications, sync, inventory/*, allow
+    g, inventory-developers, role:inventory-developer
+    g, inventory-release-managers, role:inventory-release-manager

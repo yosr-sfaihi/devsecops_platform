@@ -1,0 +1,35 @@
+name: promote-prod
+
+# Promotion = a reviewed Pull Request copying the dev image to values-prod.yaml.
+# After merge, a release manager syncs inventory-api-prod in ArgoCD (manual sync policy).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  open-promotion-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy dev image to prod values
+        id: promote
+        run: |
+          REPO=$(yq '.image.repository' helm/inventory-api/values-dev.yaml)
+          TAG=$(yq '.image.tag' helm/inventory-api/values-dev.yaml)
+          yq -i ".image.repository = \"$REPO\" | .image.tag = \"$TAG\"" helm/inventory-api/values-prod.yaml
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: promote/inventory-api-${{ steps.promote.outputs.tag }}
+          title: "release: promote inventory-api ${{ steps.promote.outputs.tag }} to prod"
+          commit-message: "release: promote inventory-api ${{ steps.promote.outputs.tag }} to prod"
+          body: |
+            Promotes the image currently running in **dev** to **prod**.
+            - Image already passed: unit tests, Trivy fs/config, Trivy image gate (no fixable CRITICAL).
+            - After merge: `argocd app sync inventory-api-prod` (manual sync policy).
+          labels: release, gitops

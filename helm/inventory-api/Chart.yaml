@@ -1,0 +1,9 @@
+apiVersion: v2
+name: inventory-api
+description: Inventory REST API - hardened Helm chart (non-root, read-only FS, RBAC, NetworkPolicy, probes)
+type: application
+version: 1.1.0
+appVersion: "1.1.0"
+keywords: [fastapi, devsecops, gitops]
+maintainers:
+  - name: Platform Team
